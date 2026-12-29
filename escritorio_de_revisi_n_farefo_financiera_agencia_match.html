@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAREFO. · Escritorio de Revisión | Agencia Match</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0B162C',
+            crimson: '#C8002B',
+            canvas: '#ECEEF2',
+            muted: '#4A5568'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Estilo editorial bento neo-brutalista inspirado en estructura.jpg */
+    body {
+      background-color: #ECEEF2;
+      color: #0B162C;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .desk-shell {
+      border: 3px solid #0B162C;
+      border-radius: 22px;
+      background-color: #FFFFFF;
+      overflow: hidden;
+      box-shadow: 0 18px 40px -18px rgba(11, 22, 44, 0.22);
+    }
+
+    /* Textura metálica cónica radial del bloque superior derecho */
+    .metallic-tile {
+      background:
+        conic-gradient(
+          from 25deg at 50% 50%,
+          #d7dde6 0deg,
+          #f8fafc 42deg,
+          #9ca8ba 88deg,
+          #e9edf3 140deg,
+          #8c98ab 195deg,
+          #f4f6fa 250deg,
+          #aeb9c9 305deg,
+          #d7dde6 360deg
+        );
+      position: relative;
+    }
+
+    .metallic-tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.45) 0%, rgba(11,22,44,0.08) 100%);
+      pointer-events: none;
+    }
+
+    /* Trama diagonal de líneas en la columna lateral izquierda */
+    .diagonal-hatch {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #0B162C 0px,
+        #0B162C 6px,
+        #C8002B 6px,
+        #C8002B 9px
+      );
+    }
+
+    /* Botones de filtro */
+    .filter-btn {
+      transition: all 0.16s ease;
+    }
+    .filter-btn.active {
+      background-color: #0B162C;
+      color: #FFFFFF;
+      border-color: #0B162C;
+    }
+    .filter-btn:not(.active):hover {
+      background-color: #F4F6F9;
+      border-color: #0B162C;
+    }
+
+    /* Tarjetas de contenido */
+    .post-card {
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .post-card:hover {
+      background-color: #F9FAFC;
+    }
+    .post-card:hover .card-arrow {
+      transform: translateX(3px);
+      color: #C8002B;
+    }
+    .card-arrow {
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    /* Animación suave del modal */
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-animate {
+      animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 sm:p-6 md:p-10">
+
+  <!-- CONTENEDOR PRINCIPAL BENTO -->
+  <div class="desk-shell max-w-6xl mx-auto">
+
+    <!-- 1. CABECERA BENTO -->
+    <header class="grid grid-cols-1 md:grid-cols-12 border-b-[3px] border-navy">
+      <!-- Bloque Izquierdo: Título display gigante -->
+      <div class="md:col-span-9 p-6 sm:p-9 md:p-11 flex flex-col justify-between bg-white">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+          <span class="font-mono text-[11px] sm:text-xs uppercase tracking-widest text-muted">
+            &larr; escritorio_editorial / v1.0 &rarr;
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold px-2.5 py-1 rounded-full border border-navy/20 bg-canvas text-navy">
+            <span class="w-2 h-2 rounded-full bg-crimson"></span>
+            SOLO LECTURA &middot; CAMBIOS EN CÓDIGO
+          </span>
+        </div>
+
+        <div>
+          <h1 class="text-5xl sm:text-6xl md:text-7xl lg:text-[5.5rem] font-extrabold tracking-[-0.045em] leading-[0.95] text-navy select-none">
+            FAREFO<span class="text-crimson">.</span>
+          </h1>
+          <p class="mt-4 text-base sm:text-lg md:text-xl font-medium text-muted tracking-tight">
+            Escritorio de Revisión &middot; <span class="text-navy font-bold">Agencia Match</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Bloque Derecho: Textura metálica cónica radial -->
+      <div class="md:col-span-3 metallic-tile border-t-[3px] md:border-t-0 md:border-l-[3px] border-navy min-h-[140px] md:min-h-full flex items-end justify-between p-4">
+        <span class="relative z-10 font-mono text-[10px] font-bold uppercase tracking-widest text-navy/80 bg-white/70 backdrop-blur-sm px-2 py-1 rounded border border-navy/20">
+          SOFOM E.N.R.
+        </span>
+        <span class="relative z-10 font-mono text-[10px] font-bold text-navy/80 bg-white/70 backdrop-blur-sm px-2 py-1 rounded border border-navy/20">
+          2026–27
+        </span>
+      </div>
+    </header>
+
+    <!-- 2. CUERPO PRINCIPAL: FRANJA LATERAL IZQUIERDA + CONTENIDO -->
+    <div class="grid grid-cols-1 md:grid-cols-12">
+
+      <!-- Franja Lateral Izquierda (Inspirada en la columna naranja de estructura.jpg) -->
+      <aside class="md:col-span-2 lg:col-span-2 border-b-[3px] md:border-b-0 md:border-r-[3px] border-navy flex flex-row md:flex-col justify-between bg-crimson text-white">
+        <!-- Trama diagonal superior -->
+        <div class="diagonal-hatch w-24 sm:w-32 md:w-full min-h-[100px] md:h-40 border-r-[3px] md:border-r-0 md:border-b-[3px] border-navy shrink-0"></div>
+
+        <!-- Bloque de indicador gigante -->
+        <div class="flex-1 p-5 md:p-6 flex flex-row md:flex-col items-center justify-between md:justify-end gap-4">
+          <div class="text-left md:text-center">
+            <div id="visible-count" class="text-5xl sm:text-6xl font-extrabold tracking-tighter leading-none text-white">
+              09
+            </div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-white/85 mt-1.5">
+              contenidos
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center gap-2">
+            <div class="w-11 h-11 rounded-full bg-navy text-white border-2 border-navy flex items-center justify-center font-mono text-sm font-bold" title="100% alineado a brief y compliance">
+              %
+            </div>
+            <span class="hidden md:block font-mono text-[10px] uppercase tracking-wider text-white/90 text-center leading-tight">
+              Revisión<br>Activa
+            </span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Área Principal de Trabajo -->
+      <main class="md:col-span-10 lg:col-span-10 bg-white flex flex-col">
+
+        <!-- Barra de metadatos superior y filtros -->
+        <div class="p-4 sm:p-6 border-b-[3px] border-navy flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-white">
+          <div class="flex items-center gap-3 font-mono text-xs sm:text-sm text-navy">
+            <span class="w-7 h-7 rounded-full border border-navy/20 bg-canvas inline-flex items-center justify-center text-muted">&larr;</span>
+            <span><span class="text-muted">cliente:</span> <strong class="font-bold tracking-tight">FAREFO FINANCIERA</strong></span>
+            <span class="w-7 h-7 rounded-full border border-navy/20 bg-canvas inline-flex items-center justify-center text-muted">&rarr;</span>
+          </div>
+
+          <!-- Filtros rápidos por formato -->
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por formato">
+            <button data-filter="todos" class="filter-btn active font-mono text-xs font-semibold px-3.5 py-2 rounded-full border-2 border-navy/20">
+              Todos (9)
+            </button>
+            <button data-filter="Reel" class="filter-btn font-mono text-xs font-semibold px-3.5 py-2 rounded-full border-2 border-navy/20 text-navy bg-white">
+              Reels (4)
+            </button>
+            <button data-filter="Carrusel" class="filter-btn font-mono text-xs font-semibold px-3.5 py-2 rounded-full border-2 border-navy/20 text-navy bg-white">
+              Carruseles (3)
+            </button>
+            <button data-filter="Estático" class="filter-btn font-mono text-xs font-semibold px-3.5 py-2 rounded-full border-2 border-navy/20 text-navy bg-white">
+              Estáticos (2)
+            </button>
+          </div>
+        </div>
+
+        <!-- Cuadrícula de los 9 contenidos -->
+        <div id="posts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 bg-navy gap-[2px]">
+          <!-- Renderizado dinámicamente desde JS -->
+        </div>
+
+        <!-- Footer Editorial -->
+        <footer class="p-5 sm:p-6 bg-canvas border-t-[3px] border-navy flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs sm:text-sm text-muted">
+          <p>
+            Preparado por <strong class="text-navy font-bold">Agencia Match</strong> &middot; Escritorio estático de revisión para <strong class="text-navy font-bold">FAREFO Financiera</strong> &middot; Cambios aplicables directamente en código.
+          </p>
+          <span class="font-mono text-[11px] uppercase tracking-wider text-navy/70 shrink-0">
+            55 7122 6559 &middot; farefo.com
+          </span>
+        </footer>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL / PANEL DE REVISIÓN DETALLADA -->
+  <div id="review-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-navy/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-hook">
+    <div class="modal-animate desk-shell w-full max-w-4xl max-h-[92vh] flex flex-col bg-white">
+
+      <!-- Header del Modal -->
+      <div class="flex items-center justify-between gap-4 p-4 sm:p-6 border-b-[3px] border-navy bg-canvas">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="modal-num" class="font-mono text-xs font-bold bg-navy text-white px-2.5 py-1 rounded">
+            #01
+          </span>
+          <span id="modal-format" class="font-mono text-xs font-semibold border border-navy/30 bg-white text-navy px-2.5 py-1 rounded-full">
+            Reel
+          </span>
+          <span class="font-mono text-[11px] font-semibold bg-crimson/10 text-crimson border border-crimson/30 px-2.5 py-1 rounded-full">
+            En revisión
+          </span>
+        </div>
+        <button id="close-modal-btn" class="w-9 h-9 rounded-full border-2 border-navy bg-white hover:bg-navy hover:text-white transition-colors font-mono text-lg leading-none flex items-center justify-center" aria-label="Cerrar modal">
+          &times;
+        </button>
+      </div>
+
+      <!-- Cuerpo del Modal (Bento interno) -->
+      <div class="overflow-y-auto flex-1 grid grid-cols-1 md:grid-cols-12">
+
+        <!-- Columna Izquierda: Hook + Dirección Visual + Compliance -->
+        <div class="md:col-span-5 p-5 sm:p-6 border-b-[3px] md:border-b-0 md:border-r-[3px] border-navy flex flex-col justify-between gap-6 bg-white">
+          <div class="space-y-5">
+            <!-- Metadatos -->
+            <div class="grid grid-cols-2 gap-3 pb-4 border-b border-navy/15">
+              <div>
+                <div class="font-mono text-[10px] uppercase tracking-widest text-muted mb-1">Pilar</div>
+                <div id="modal-pilar" class="text-xs font-bold text-navy">—</div>
+              </div>
+              <div>
+                <div class="font-mono text-[10px] uppercase tracking-widest text-muted mb-1">Objetivo</div>
+                <div id="modal-objetivo" class="text-xs font-bold text-navy">—</div>
+              </div>
+            </div>
+
+            <!-- 1. Gancho / Hook -->
+            <div>
+              <div class="font-mono text-[11px] uppercase tracking-widest text-crimson font-semibold mb-1.5">
+                01. Gancho / Hook
+              </div>
+              <h2 id="modal-hook" class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug text-navy">
+                —
+              </h2>
+            </div>
+
+            <!-- 2. Visual / Dirección Creativa -->
+            <div class="p-4 rounded-xl bg-canvas border border-navy/15">
+              <div class="font-mono text-[11px] uppercase tracking-widest text-navy font-semibold mb-1.5">
+                02. Visual / Dirección creativa
+              </div>
+              <p id="modal-visual" class="text-sm leading-relaxed text-muted">
+                —
+              </p>
+            </div>
+          </div>
+
+          <!-- 4. Checklist de Compliance -->
+          <div class="p-4 rounded-xl border-2 border-navy bg-navy text-white">
+            <div class="font-mono text-[10px] uppercase tracking-widest text-white/70 mb-2.5 flex items-center justify-between">
+              <span>04. Checklist Compliance</span>
+              <span class="text-crimson bg-white px-1.5 py-0.5 rounded font-bold">SOFOM</span>
+            </div>
+            <ul id="modal-compliance" class="space-y-1.5 text-xs text-white/90">
+              <!-- Renderizado desde JS -->
+            </ul>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Copy completo + botón Copiar -->
+        <div class="md:col-span-7 p-5 sm:p-6 flex flex-col bg-[#FAFBFD]">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <div class="font-mono text-[11px] uppercase tracking-widest text-navy font-semibold">
+              03. Copy completo
+            </div>
+            <button id="copy-copy-btn" class="inline-flex items-center gap-2 font-mono text-xs font-semibold px-3.5 py-2 rounded-lg bg-crimson text-white border-2 border-navy hover:bg-navy transition-colors">
+              <span id="copy-btn-label">Copiar copy</span>
+            </button>
+          </div>
+
+          <div class="flex-1 p-5 rounded-xl bg-white border-2 border-navy/15 text-sm sm:text-[15px] leading-relaxed text-navy whitespace-pre-line font-normal select-text" id="modal-copy">
+            —
+          </div>
+
+          <!-- Navegación rápida entre publicaciones -->
+          <div class="mt-5 pt-4 border-t border-navy/15 flex items-center justify-between">
+            <button id="prev-post-btn" class="font-mono text-xs font-semibold text-navy hover:text-crimson transition-colors flex items-center gap-1.5">
+              &larr; Anterior
+            </button>
+            <span class="font-mono text-[11px] text-muted">
+              Validar o solicitar ajustes al equipo dev
+            </span>
+            <button id="next-post-btn" class="font-mono text-xs font-semibold text-navy hover:text-crimson transition-colors flex items-center gap-1.5">
+              Siguiente &rarr;
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de confirmación de copiado (sin alert) -->
+  <div id="toast" class="fixed bottom-6 right-6 z-[60] hidden font-mono text-xs font-semibold bg-navy text-white px-4 py-3 rounded-xl border-2 border-crimson shadow-lg">
+    Copy copiado al portapapeles
+  </div>
+
+  <script>
+    // Base de datos estática con los 9 contenidos exactos del punto 3
+    const posts = [
+      {
+        id: 1,
+        num: "01",
+        category: "Reel",
+        format: "Reel (30–40 s)",
+        pilar: "Educación / Alcance",
+        objetivo: "Seguidores",
+        hook: "“3 señales de que tu PyME sí está lista para un crédito (y no, no es ‘andar apretado’)”",
+        visual: "Alguien del equipo (o vocero) a cámara en oficina, ritmo ágil, subtítulos dinámicos en rojo FAREFO y blanco. Cortes cada 4–5 segundos.",
+        copy: `Pedir financiamiento no es para “tapar hoyos”; es para multiplicar lo que ya funciona. 🚀
+
+Estas 3 señales te dicen que tu empresa está lista para dar el paso:
+1️⃣ Tienes pedidos o contratos confirmados, pero necesitas capital de trabajo para cumplirlos.
+2️⃣ Tu operación ya es rentable y sabes exactamente cuánto entra y sale cada mes.
+3️⃣ Tienes claro en qué vas a usar el recurso (inventario, insumos o maquinaria).
+
+En FAREFO Financiera impulsamos a PyMES con esquemas personalizados de Crédito Simple o Crédito Revolvente.
+
+Comenta “CRÉDITO” y te enviamos la guía rápida para saber qué opción le conviene a tu negocio. 👇
+*Sujeto a evaluación y condiciones vigentes.`,
+        compliance: [
+          "Lenguaje correcto: financiamiento y capital de trabajo.",
+          "Sin promesas de tasas específicas ni ahorro/inversión.",
+          "Incluye disclaimer: *Sujeto a evaluación y condiciones vigentes."
+        ]
+      },
+      {
+        id: 2,
+        num: "02",
+        category: "Carrusel",
+        format: "Carrusel (6 slides)",
+        pilar: "Producto / Claridad",
+        objetivo: "Leads",
+        hook: "“¿Crédito Simple o Revolvente? La guía en 30 segundos para no elegir mal”",
+        visual: "Slide 1 gancho fuerte de contraste. Slides 2–5 comparativa limpia (cuándo usar cada uno, cómo se dispone, ejemplo real de manufactura o logística). Slide 6 resumen + CTA.",
+        copy: `No todos los créditos sirven para lo mismo… y elegir el equivocado puede frenar tu flujo. 📊
+
+Desliza y descubre en 30 segundos si tu empresa necesita:
+• Crédito Simple: ideal para proyectos puntuales, compra de activo o expansión con disposición en una sola exhibición.
+• Crédito Revolvente: ideal para capital de trabajo, inventarios y ciclos de cobro, donde pagas y vuelves a disponer.
+
+Guarda este carrusel para tu próxima planeación financiera y escríbenos si quieres una evaluación personalizada con nuestros expertos.
+
+📲 55 7122 6559 | 🌐 farefo.com
+*Sujeto a evaluación y condiciones vigentes.`,
+        compliance: [
+          "Explica explícitamente Crédito Simple vs. Revolvente.",
+          "Sin comparaciones despectivas con bancos.",
+          "Incluye disclaimer y datos de contacto."
+        ]
+      },
+      {
+        id: 3,
+        num: "03",
+        category: "Reel",
+        format: "Reel (30–45 s)",
+        pilar: "Autoridad / Confianza",
+        objetivo: "Alcance + Confianza",
+        hook: "“¿Qué es una SOFOM y por qué NO es un banco? (Explicado sin letras chiquitas)”",
+        visual: "Pantalla dividida / texto animado tipo “Mito vs. Realidad”. Muy transparente, cercano y educativo.",
+        copy: `Si alguna vez dudaste sobre qué es una SOFOM, aquí te lo explicamos en menos de 40 segundos. 🔎
+
+✅ SÍ somos: parte del sistema financiero nacional, otorgamos financiamiento a PyMES, estamos registrados en SIPRES y supervisados por CONDUSEF (en transparencia y contratos) y CNBV (en prevención de lavado de dinero).
+❌ NO somos: no captamos ahorro del público ni ofrecemos cuentas de inversión o tarjetas de crédito tradicionales.
+
+Antes de contratar cualquier financiamiento, verifica siempre que la institución sea legítima en sipres.condusef.gob.mx.
+
+Síguenos para más #EducaciónFinanciera clara y sin letras chiquitas.`,
+        compliance: [
+          "Aclara explícitamente que NO capta ahorro ni inversión.",
+          "Menciona supervisión correcta: CONDUSEF, CNBV y SIPRES.",
+          "Tono transparente y educativo."
+        ]
+      },
+      {
+        id: 4,
+        num: "04",
+        category: "Estático",
+        format: "Estático / Infografía",
+        pilar: "Prueba social / Género",
+        objetivo: "Seguidores + Marca",
+        hook: "“El 59% de nuestra cartera tiene nombre de mujer”",
+        visual: "Tipografía grande y elegante destacando 59% y ~50%, con fotografía real o estética editorial cálida de emprendedoras mexicanas (evitar fotos genéricas de stock acartonadas).",
+        copy: `El talento empresarial en México tiene rostro, liderazgo y resultados. ✨
+
+En FAREFO Financiera, aproximadamente el 59% de nuestra cartera de clientes son mujeres y cerca del 50% de nuestro equipo también.
+
+Por eso impulsamos negocios liderados por mujeres con esquemas personalizados a través de nuestro Crédito Mujer Emprendedora (en modalidad Simple o Revolvente).
+
+Etiqueta a esa emprendedora o socia que merece ver esto hoy. 🤍
+🌐 farefo.com`,
+        compliance: [
+          "Cifras fieles al brief: ~59% cartera y ~50% equipo.",
+          "Incluye producto exacto: Crédito Mujer Emprendedora.",
+          "Sin promesas de tasas ni lenguaje prohibido."
+        ]
+      },
+      {
+        id: 5,
+        num: "05",
+        category: "Reel",
+        format: "Reel (25–35 s)",
+        pilar: "Caso práctico / Lead",
+        objetivo: "Leads",
+        hook: "“Así se ve una PyME que vende bien… pero se queda sin flujo antes de cobrar”",
+        visual: "Historia breve tipo skit o gráfica animada: Día 1 facturas a 60 días → Día 15 toca nómina → Día 30 proveedores → Día 60 cobras. Visualizar el dolor exacto de una PyME B2B (manufactura, agroalimentario, logística).",
+        copy: `El problema de muchas PyMES no es vender poco… es que la operación no espera a que te paguen. ⏳
+
+Mientras tus clientes pagan a 30, 60 o 90 días, tu nómina, tus insumos y tus proveedores siguen corriendo hoy.
+
+Para eso existe el Crédito Revolvente FAREFO: dispones del capital autorizado cuando tu operación lo requiere, lo pagas y vuelves a disponer.
+
+Envíanos un DM con la palabra “FLUJO” y revisamos si tu empresa aplica para una línea personalizada.
+*Sujeto a evaluación y condiciones vigentes.`,
+        compliance: [
+          "Enfocado en capital de trabajo y flujo B2B.",
+          "Sin promesas de aprobación inmediata ni tasas.",
+          "Incluye disclaimer: *Sujeto a evaluación y condiciones vigentes."
+        ]
+      },
+      {
+        id: 6,
+        num: "06",
+        category: "Carrusel",
+        format: "Carrusel (5 slides)",
+        pilar: "Educación / Guardados",
+        objetivo: "Guardados / Alcance",
+        hook: "“4 preguntas que te van a hacer antes de aprobar un crédito empresarial”",
+        visual: "Formato checklist minimalista para que sea altamente guardable y compartible por dueños de PyMES y contadores.",
+        copy: `Si planeas solicitar financiamiento en 2027, prepara estas 4 respuestas antes de enviar tu solicitud: 👇
+
+1️⃣ ¿Cuál es el destino exacto del capital?
+2️⃣ ¿Cómo se comporta tu flujo de efectivo mes a mes?
+3️⃣ ¿Estás dado de alta como Persona Moral o Persona Física con Actividad Empresarial (PFAE)?
+4️⃣ ¿Qué tipo de garantía se adapta mejor a tu negocio? (En FAREFO trabajamos esquemas flexibles: desde obligado solidario hasta garantías inmobiliarias).
+
+Guarda este post y compártelo con tu socio o contador.
+📲 55 7122 6559 | 🌐 farefo.com`,
+        compliance: [
+          "Menciona garantías flexibles acorde al brief.",
+          "Contenido educativo útil para PyMES y contadores.",
+          "Sin promesas de tasas específicas."
+        ]
+      },
+      {
+        id: 7,
+        num: "07",
+        category: "Estático",
+        format: "Estático / Sellos",
+        pilar: "Credibilidad / Compliance",
+        objetivo: "Confianza",
+        hook: "“Respaldo que se verifica: nuestras certificaciones de calidad y dónde consultarnos”",
+        visual: "Presentar exclusivamente las certificaciones de calidad, impacto y cumplimiento (separadas de GPTW): Certificación SOFOM Nivel III (2022), Sello Dorado ProDesarrollo (2025), ESR (2025), Hecho en México (2025) y afiliación a ASOFOM.",
+        copy: `Cuando se trata del financiamiento de tu empresa, la confianza se construye con hechos y certificaciones verificables. 🛡️
+
+En FAREFO Financiera respaldamos nuestra operación con:
+• Certificación SOFOM Nivel III (buenas prácticas y calidad del sector, 2022).
+• Sello Dorado otorgado por ProDesarrollo (2025).
+• Distintivo ESR (Empresa Socialmente Responsable, 2025).
+• Isologo Hecho en México (Secretaría de Economía, 2025).
+• Afiliación a ASOFOM y registro verificable en SIPRES (CONDUSEF).
+
+Financiamiento serio, cercano y transparente para las PyMES de México.
+🌐 farefo.com`,
+        compliance: [
+          "Separado correctamente de los premios GPTW.",
+          "Años exactos y organismos verificables (CONDUSEF, ASOFOM).",
+          "Sin mezclar cultura laboral con cumplimiento."
+        ]
+      },
+      {
+        id: 8,
+        num: "08",
+        category: "Reel",
+        format: "Reel (30 s)",
+        pilar: "Cultura / Employer Brand",
+        objetivo: "Humanización",
+        hook: "“¿Cómo se vive trabajar en una financiera reconocida por Great Place to Work®?”",
+        visual: "B-roll corto y luminoso del equipo real trabajando (sin doblar logos, cuidar volumen de música) + mención separada a Great Place to Work® 2022, 2024 y 2025.",
+        copy: `Una financiera que entiende a las PyMES se construye con un equipo que también se siente respaldado. 🙌
+
+Por eso nos enorgullece haber sido reconocidos en los Mejores Lugares para Trabajar de Great Place to Work® (2022, 2024 y 2025), incluyendo el 1er lugar en Best Workplaces for Women 2022.
+
+Detrás de cada crédito aprobado hay personas reales acompañando tu proyecto de principio a fin.
+
+¡Síguenos y conoce más de quienes hacemos posible FAREFO Financiera!`,
+        compliance: [
+          "Reconocimientos GPTW presentados por separado de SOFOM Nivel III.",
+          "Años fieles al brief (2022, 2024 y 2025).",
+          "Cuidar logos y volumen musical en edición."
+        ]
+      },
+      {
+        id: 9,
+        num: "09",
+        category: "Carrusel",
+        format: "Carrusel (5 slides)",
+        pilar: "Conversión directa",
+        objetivo: "Leads",
+        hook: "“¿Necesitas entre $100 mil y $3 millones MXN para operar este trimestre?”",
+        visual: "Carrusel directo de conversión con números claros y sin rodeos. Slide final con pasos simples: 1) Escríbenos, 2) Evaluación personalizada, 3) Esquema a tu medida.",
+        copy: `Si tu empresa necesita capital de trabajo, inventarios o responder a un nuevo contrato, hablemos con claridad. 📈
+
+En FAREFO Financiera otorgamos financiamiento para PyMES:
+• Montos: desde $100,000 hasta $3,000,000 MXN.
+• Modalidades: Crédito Simple, Crédito Revolvente y Crédito Mujer Emprendedora.
+• Garantías flexibles: desde obligado solidario hasta garantías inmobiliarias.
+• Proceso ágil: atención remota y evaluación personalizada.
+
+¿Tu negocio cumple con el perfil? Comenta “INFO” o da clic en el enlace de nuestra biografía para iniciar tu solicitud.
+
+📲 55 7122 6559 | 🌐 farefo.com
+*Sujeto a evaluación y condiciones vigentes.`,
+        compliance: [
+          "Montos correctos ($100,000 a $3,000,000 MXN).",
+          "Sin prometer tasas específicas ni aprobación garantizada.",
+          "Incluye disclaimer: *Sujeto a evaluación y condiciones vigentes."
+        ]
+      }
+    ];
+
+    let activeFilter = 'todos';
+    let currentPostIndex = 0;
+
+    const gridEl = document.getElementById('posts-grid');
+    const visibleCountEl = document.getElementById('visible-count');
+    const modalEl = document.getElementById('review-modal');
+    const toastEl = document.getElementById('toast');
+
+    function getFilteredPosts() {
+      if (activeFilter === 'todos') return posts;
+      return posts.filter(p => p.category === activeFilter);
+    }
+
+    function renderGrid() {
+      const filtered = getFilteredPosts();
+      visibleCountEl.textContent = String(filtered.length).padStart(2, '0');
+
+      gridEl.innerHTML = filtered.map((post) => {
+        const isReel = post.category === 'Reel';
+        const isCarousel = post.category === 'Carrusel';
+        const badgeStyle = isReel
+          ? 'bg-crimson text-white border-crimson'
+          : isCarousel
+            ? 'bg-navy text-white border-navy'
+            : 'bg-canvas text-navy border-navy/30';
+
+        return `
+          <article
+            onclick="openModal(${post.id})"
+            class="post-card bg-white p-5 sm:p-6 flex flex-col justify-between gap-5 cursor-pointer min-h-[260px]"
+            role="button"
+            tabindex="0"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openModal(${post.id});}"
+          >
+            <div>
+              <!-- Header de tarjeta -->
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="font-mono text-xs font-bold text-navy tracking-tight">
+                  ${post.num}
+                </span>
+                <span class="font-mono text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${badgeStyle}">
+                  ${post.format}
+                </span>
+              </div>
+
+              <!-- Gancho / Hook -->
+              <h3 class="text-lg sm:text-[19px] font-extrabold tracking-tight leading-snug text-navy mb-4">
+                ${post.hook}
+              </h3>
+
+              <!-- Pilar & Objetivo -->
+              <div class="space-y-1.5 font-mono text-[11px] text-muted">
+                <div><span class="text-navy font-semibold">Pilar:</span> ${post.pilar}</div>
+                <div><span class="text-navy font-semibold">Objetivo:</span> ${post.objetivo}</div>
+              </div>
+            </div>
+
+            <!-- Footer de tarjeta -->
+            <div class="pt-4 border-t border-navy/10 flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-crimson bg-crimson/10 border border-crimson/25 px-2.5 py-1 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-crimson"></span>
+                En revisión
+              </span>
+              <span class="card-arrow font-mono text-xs font-bold text-navy">
+                Ver detalle &rarr;
+              </span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openModal(postId) {
+      const idx = posts.findIndex(p => p.id === postId);
+      if (idx === -1) return;
+      currentPostIndex = idx;
+      const post = posts[idx];
+
+      document.getElementById('modal-num').textContent = `#${post.num}`;
+      document.getElementById('modal-format').textContent = post.format;
+      document.getElementById('modal-pilar').textContent = post.pilar;
+      document.getElementById('modal-objetivo').textContent = post.objetivo;
+      document.getElementById('modal-hook').textContent = post.hook;
+      document.getElementById('modal-visual').textContent = post.visual;
+      document.getElementById('modal-copy').textContent = post.copy;
+
+      document.getElementById('modal-compliance').innerHTML = post.compliance
+        .map(item => `<li class="flex items-start gap-2"><span class="text-crimson font-bold">✓</span><span>${item}</span></li>`)
+        .join('');
+
+      document.getElementById('copy-btn-label').textContent = 'Copiar copy';
+
+      modalEl.classList.remove('hidden');
+      modalEl.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modalEl.classList.add('hidden');
+      modalEl.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function navigateModal(step) {
+      const nextIdx = (currentPostIndex + step + posts.length) % posts.length;
+      openModal(posts[nextIdx].id);
+    }
+
+    function copyCurrentCopy() {
+      const text = posts[currentPostIndex].copy;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        document.getElementById('copy-btn-label').textContent = '¡Copiado!';
+        showToast();
+        setTimeout(() => {
+          document.getElementById('copy-btn-label').textContent = 'Copiar copy';
+        }, 1800);
+      } catch (err) {
+        document.getElementById('copy-btn-label').textContent = 'Error al copiar';
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let toastTimer;
+    function showToast() {
+      clearTimeout(toastTimer);
+      toastEl.classList.remove('hidden');
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+      }, 2200);
+    }
+
+    // Event Listeners de filtros
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        renderGrid();
+      });
+    });
+
+    // Event Listeners del modal
+    document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+    document.getElementById('copy-copy-btn').addEventListener('click', copyCurrentCopy);
+    document.getElementById('prev-post-btn').addEventListener('click', () => navigateModal(-1));
+    document.getElementById('next-post-btn').addEventListener('click', () => navigateModal(1));
+
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (modalEl.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'ArrowLeft') navigateModal(-1);
+      if (e.key === 'ArrowRight') navigateModal(1);
+    });
+
+    // Inicializar
+    renderGrid();
+  </script>
+</body>
+</html>
